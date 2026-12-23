@@ -1,4 +1,4 @@
-Geothermal 0.6.0 (test version) by DrDano
+Geothermal 0.6.1 (test version) by DrDano
 Steam from hot rock under the island: pump water down, get steam back. Research starts with "Geothermal wells", after Water recovery.
 
 How it works
@@ -13,7 +13,8 @@ How it works
   - Both need water, as much as the steam they make: up to 32 and 12 per 10 seconds. It goes in on the side opposite the steam.
     The big one has two water inlets, and one Pipe II is enough. Without water they stop, and the spot keeps its heat.
   - Send the used steam from your turbines through cooling towers to get much of the water back.
-  - Both make less away from the center of a spot (60% at the rim).
+  - Both make less away from the center of a spot (60% at the rim). On weak ground they work slower, and their
+    window shows the water and steam they really use and make there.
   - Spots reheat all the time, so plants never have to rest. A spot feeds one big or two to three small plants forever.
     More than that make extra steam until the spot has cooled, then they share what it can give.
   - Nuclear is better on purpose. The first reactor makes 48 steam per 10 seconds, more than any spot can give forever.

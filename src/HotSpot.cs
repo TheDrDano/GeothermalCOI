@@ -49,7 +49,6 @@ namespace Geothermal
 
         private int m_surveyedDays;
         private int m_recoveryRemainder;
-        private int m_yieldRemainder;
 
         /// <summary>Not saved, set again on every load.</summary>
         internal WaterSupply Water { get; set; }
@@ -95,6 +94,14 @@ namespace Geothermal
             return (int)(PeakPercent * (RIM_PERCENT * r2 + (100 - RIM_PERCENT) * (r2 - d2)) / (100 * r2));
         }
 
+        /// <summary>How fast a plant here works, in percent: by its place on the spot, and by how much heat is left.</summary>
+        public int SpeedPercentAt(Tile2i position)
+        {
+            long scale = 100L * Capacity.Value;
+            long warmth = Math.Min(scale, Quantity.Value * 10000L / FULL_OUTPUT_PERCENT);
+            return (int)Math.Max(1, (HeatPercentAt(position) * warmth + scale / 2) / scale);
+        }
+
         /// <summary>Height of the overlay bars: taller is hotter, and they sink as the spot cools.</summary>
         public ThicknessTilesF GetApproxThicknessAt(Tile2i position) => !IsDiscovered
             ? ThicknessTilesF.Zero
@@ -108,16 +115,11 @@ namespace Geothermal
             // A plant pumps down as much water as it wants to get back as steam. Without it no heat comes up.
             if (Water != null && !Water.Has(position, maxQuantity)) return Product.Product.WithQuantity(Quantity.Zero);
 
-            long scale = 100L * Capacity.Value;
-            long warmth = Math.Min(Capacity.Value, Quantity.Value * 100L / FULL_OUTPUT_PERCENT);
-            long exact = maxQuantity.Value * HeatPercentAt(position) * warmth + m_yieldRemainder;
-            int yield = (int)(exact / scale);
-            m_yieldRemainder = (int)(exact % scale);
-            // A well that gets nothing asks again on the next tick, not after the recipe duration.
-            yield = Math.Min(Math.Max(yield, 1), Math.Min(maxQuantity.Value, Quantity.Value));
-
+            // Weak ground makes plants slower instead of their batches smaller, so their recipe shows what they really make.
+            Water?.SetSpeed(position, SpeedPercentAt(position));
+            int yield = Math.Min(maxQuantity.Value, Quantity.Value);
             Quantity -= new Quantity(yield);
-            // A cool spot turns less of the water into steam, and the rest stays in the plant.
+            // Less than a batch only when the spot is all but empty. The rest of the water stays in the plant.
             Water?.Use(position, new Quantity(yield));
             return Product.Product.WithQuantity(new Quantity(yield));
         }
@@ -172,7 +174,8 @@ namespace Geothermal
             writer.WriteBool(IsDiscovered);
             writer.WriteInt(m_surveyedDays);
             writer.WriteInt(m_recoveryRemainder);
-            writer.WriteInt(m_yieldRemainder);
+            // Was a rounding remainder before 0.6.1.
+            writer.WriteInt(0);
         }
 
         private void deserializeData(BlobReader reader)
@@ -187,14 +190,14 @@ namespace Geothermal
             IsDiscovered = reader.ReadBool();
             m_surveyedDays = reader.ReadInt();
             m_recoveryRemainder = reader.ReadInt();
-            m_yieldRemainder = reader.ReadInt();
+            reader.ReadInt();
 
             if (PeakPercent >= FORMAT_MARK) PeakPercent -= FORMAT_MARK;
             else
             {
                 IsFromOldSave = true;
                 IsDiscovered = false;
-                m_surveyedDays = m_recoveryRemainder = m_yieldRemainder = 0;
+                m_surveyedDays = m_recoveryRemainder = 0;
             }
 
             // Saves from before a balance change. Keeps how full the spot is.
@@ -202,7 +205,6 @@ namespace Geothermal
             if (Capacity == capacity) return;
             Quantity = new Quantity((int)((long)Quantity.Value * capacity.Value / Math.Max(1, Capacity.Value)));
             Capacity = capacity;
-            m_yieldRemainder = 0;
         }
     }
 }

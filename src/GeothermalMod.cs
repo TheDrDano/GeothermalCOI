@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Mafi;
 using Mafi.Base;
 using Mafi.Collections;
@@ -222,14 +223,22 @@ namespace Geothermal
                 {
                     HotSpotInstaller.InstallIfMissing(manager, heat, terrain, seed);
                     survey.KeepSpotsWithWells();
-                    foreach (IVirtualTerrainResource spot in manager.GetAllResourcesFor(heat)) ((HotSpot)spot).Water = water;
                     water.AddInletsToOldPlants();
+                    foreach (HotSpot spot in manager.GetAllResourcesFor(heat).AsEnumerable().Cast<HotSpot>())
+                    {
+                        spot.Water = water;
+                        water.UpdateSpeeds(spot);
+                    }
                 });
 
             // Not saved, because this runs again on every load.
             resolver.Resolve<ICalendar>().NewDay.AddNonSaveable(this, () =>
             {
-                foreach (IVirtualTerrainResource spot in manager.GetAllResourcesFor(heat)) ((HotSpot)spot).OnNewDay();
+                foreach (HotSpot spot in manager.GetAllResourcesFor(heat).AsEnumerable().Cast<HotSpot>())
+                {
+                    spot.OnNewDay();
+                    water.UpdateSpeeds(spot);
+                }
                 survey.OnNewDay();
             });
             resolver.Resolve<IGameLoopEvents>().SyncUpdate.AddNonSaveable(this, _ => survey.OnSync());

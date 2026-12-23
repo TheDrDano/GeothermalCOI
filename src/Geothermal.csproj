@@ -3,7 +3,7 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>10.0</LangVersion>
     <AssemblyName>Geothermal</AssemblyName>
-    <Version>0.6.0</Version>
+    <Version>0.6.1</Version>
     <DebugType>none</DebugType>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <!-- Set COI_ROOT to the game's install folder. -->

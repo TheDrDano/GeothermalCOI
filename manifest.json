@@ -1,6 +1,6 @@
 {
   "id": "Geothermal",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "display_name": "Geothermal",
   "description_short": "Hidden hot spots under your island. Find them with a survey rig and pump water through them for steady steam.",
   "authors": ["DrDano"],
