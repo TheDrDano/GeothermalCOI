@@ -1,0 +1,9 @@
+Geothermal
+Copyright (c) 2026 DrDano
+
+Licensed under the Captain of Industry Open License (CoI-Open), Version 1.0.
+Full license text: https://coigame.com/Legal/CoI-Open
+
+This Mod includes short excerpts or references to Captain of Industry Game Code. Any such Game Code is © MaFi Games
+and is used only under the Captain of Industry Modding Policy (https://coigame.com/Legal/Modding-Policy).
+This license grants no rights in MaFi Games materials.
